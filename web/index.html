@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brain Tumor ViT Pipeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100">
+    <div class="min-h-screen">
+      <header class="border-b border-slate-800 bg-slate-950/60 backdrop-blur">
+        <div class="mx-auto max-w-6xl px-4 py-6">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight">Brain Tumor Classification</h1>
+              <p class="text-sm text-slate-400">
+                ViT pipeline runner with live logs, reports, and artifacts
+              </p>
+            </div>
+            <div class="text-xs text-slate-400">
+              <div>Server: <span class="font-mono text-slate-200" id="serverStatus">checking…</span></div>
+              <div>Run: <span class="font-mono text-slate-200" id="runStatus">idle</span></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-6xl px-4 py-8">
+        <div class="grid gap-6 lg:grid-cols-3">
+          <section class="lg:col-span-1 space-y-6">
+            <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+              <h2 class="text-sm font-semibold text-slate-200">Dataset</h2>
+              <p class="mt-1 text-sm text-slate-400">
+                Upload a zip that contains <span class="font-mono">train/val/test</span> folders with the 4 class
+                folders.
+              </p>
+
+              <div class="mt-4 space-y-3">
+                <label class="block text-xs text-slate-400">Dataset directory (relative)</label>
+                <input
+                  id="datasetDir"
+                  class="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  value="brain_tumor_mri_dataset"
+                />
+
+                <label class="block text-xs text-slate-400">Upload dataset zip</label>
+                <input
+                  id="datasetZip"
+                  type="file"
+                  accept=".zip"
+                  class="block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-indigo-500"
+                />
+
+                <button
+                  id="uploadBtn"
+                  class="w-full rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-700 disabled:opacity-50"
+                >
+                  Upload & Extract
+                </button>
+                <p id="uploadMsg" class="text-xs text-slate-400"></p>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+              <h2 class="text-sm font-semibold text-slate-200">Run configuration</h2>
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400">Epochs</label>
+                  <input id="epochs" type="number" value="20" class="cfg-input" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400">Batch size</label>
+                  <input id="batchSize" type="number" value="16" class="cfg-input" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400">Learning rate</label>
+                  <input id="learningRate" type="number" step="0.00001" value="0.0001" class="cfg-input" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400">Weight decay</label>
+                  <input id="weightDecay" type="number" step="0.00001" value="0.0001" class="cfg-input" />
+                </div>
+              </div>
+
+              <label class="mt-4 flex items-center gap-2 text-sm text-slate-300">
+                <input id="freezeBackbone" type="checkbox" class="h-4 w-4 rounded border-slate-700 bg-slate-950" />
+                Freeze backbone (head-only training first)
+              </label>
+
+              <div class="mt-4 flex gap-3">
+                <button
+                  id="runBtn"
+                  class="flex-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                >
+                  Run pipeline
+                </button>
+                <button
+                  id="stopBtn"
+                  class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-700 disabled:opacity-50"
+                >
+                  Stop
+                </button>
+              </div>
+
+              <p class="mt-3 text-xs text-slate-400">
+                Tip: If the dataset is empty/misplaced, the validator will stop early with a clear message.
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+              <h2 class="text-sm font-semibold text-slate-200">Artifacts</h2>
+              <div class="mt-3 space-y-2 text-sm">
+                <a class="text-indigo-300 hover:text-indigo-200" href="/artifacts_phase4/" target="_blank">
+                  artifacts_phase4 (reports/models)
+                </a>
+                <a class="text-indigo-300 hover:text-indigo-200" href="/artifacts_phase5/" target="_blank">
+                  artifacts_phase5 (comparison)
+                </a>
+              </div>
+              <p class="mt-2 text-xs text-slate-400">
+                After a run, open the confusion matrix image and classification report text from Phase 4.
+              </p>
+            </div>
+          </section>
+
+          <section class="lg:col-span-2 space-y-6">
+            <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-sm font-semibold text-slate-200">Live logs</h2>
+                <button
+                  id="clearBtn"
+                  class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700"
+                >
+                  Clear
+                </button>
+              </div>
+              <div
+                id="logBox"
+                class="mt-4 h-[520px] overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-200"
+              ></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+              <h2 class="text-sm font-semibold text-slate-200">What “complete” means here</h2>
+              <p class="mt-2 text-sm text-slate-400">
+                This UI can fully run the code you have. To actually reach high accuracy, you must upload a real dataset
+                into the required split/class folders. Then the pipeline will train, evaluate, and generate reports.
+              </p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <style>
+      .cfg-input {
+        width: 100%;
+        border-radius: 0.5rem;
+        border: 1px solid rgb(30 41 59);
+        background: rgb(2 6 23);
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        outline: none;
+      }
+      .cfg-input:focus {
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        border-color: rgba(99, 102, 241, 0.6);
+      }
+    </style>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+

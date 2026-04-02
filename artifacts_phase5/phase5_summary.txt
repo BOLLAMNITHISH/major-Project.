@@ -1,0 +1,4 @@
+current_vit_accuracy=0.000000
+target_accuracy=0.990000
+vgg16_baseline=0.980000
+xception_baseline=0.980300

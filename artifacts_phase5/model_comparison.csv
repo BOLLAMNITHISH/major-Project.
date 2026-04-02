@@ -1,0 +1,5 @@
+Model,Accuracy(%)
+ViT-based (Current),0.0
+VGG16 (Baseline),98.0
+Xception (Baseline),98.03
+Target,99.0
